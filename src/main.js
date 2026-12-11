@@ -5,7 +5,8 @@ import { SplitText } from 'gsap/SplitText';
 import { Flip } from 'gsap/Flip';
 import Lenis from 'lenis';
 import manifest from './image-manifest.json';
-import { BUSINESS, CATALOG, SWATCH, waLink } from './data.js';
+import { BUSINESS, CATALOG, LINES, SWATCH, waLink } from './data.js';
+import { initAnalytics } from './analytics.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -83,7 +84,7 @@ function computeStatus() {
   const laterToday = today.find(([o]) => o > minutes);
   if (laterToday) {
     const lunch = today.some(([, c]) => c <= minutes);
-    return { open: false, text: `${lunch ? 'Almuerzo' : 'Cerrado'} · abrimos hoy ${fmtTime(laterToday[0])}`, day };
+    return { open: false, text: `${lunch ? 'Pausa' : 'Cerrado'} · abrimos hoy ${fmtTime(laterToday[0])}`, day };
   }
   for (let k = 1; k <= 7; k++) {
     const d = (day + k) % 7;
@@ -101,14 +102,13 @@ function updateStatus() {
     el.classList.toggle('is-closed', !s.open);
     $('[data-status-text]', el).textContent = s.text;
   });
-  const row = s.day === 0 ? '0' : s.day === 6 ? '6' : '1-5';
+  const row = s.day === 0 ? '0' : '1-6';
   $$('.hours tr').forEach((tr) => tr.classList.toggle('is-today', tr.dataset.day === row));
 }
 
 /* ───────── Catalog ───────── */
-const TIPO = { pasola: 'Pasola', moto: 'Motocicleta', utilitario: 'Utilitario' };
-const COND = { nueva: 'Nueva', importada: 'Importada de Japón', agotado: 'Agotado' };
-const BADGE = { nueva: 'Nueva', importada: 'Japón', agotado: 'Agotado' };
+const TIPO = { pasola: 'Pasola', moto: 'Motocicleta', offroad: 'Off-road', carro: 'Carro', utilitario: 'Utilitario' };
+const isVehicle = (tipo) => tipo === 'carro' || tipo === 'utilitario';
 const brands = [...new Set(CATALOG.map((v) => v.marca))];
 
 function swatchBg(colorName) {
@@ -121,11 +121,11 @@ const ccOf = (name) => (name.match(/(\d{2,3})\s*cc/i) || [])[1];
 
 function cardMedia(v) {
   const photoColors = v.fotos ? Object.keys(v.fotos) : [];
-  const badge = `<span class="card__badge card__badge--${v.condicion}">${BADGE[v.condicion]}</span>`;
+  const badge = `<span class="card__badge${v.inicial ? ' card__badge--hot' : ''}">${escapeHtml(v.badge)}</span>`;
   if (photoColors.length) {
     const first = photoColors[0];
     return {
-      html: `<div class="card__media">${badge}<span class="card__real">Foto real</span>${photoTag(v.fotos[first], { sizes: '(min-width: 1200px) 24vw, (min-width: 760px) 33vw, 50vw', alt: `${v.marca} ${v.nombre} en ${first}, foto real de Motoyuna` })}</div>`,
+      html: `<div class="card__media">${badge}<span class="card__real">Foto real</span>${photoTag(v.fotos[first], { sizes: '(min-width: 1200px) 24vw, (min-width: 760px) 33vw, 50vw', alt: `${v.marca} ${v.nombre} en ${first}, foto real de INCISA Motors` })}</div>`,
       activeColor: first,
     };
   }
@@ -139,20 +139,21 @@ function cardMedia(v) {
   const cc = ccOf(v.nombre);
   const model = v.nombre.replace(/\s*\d{2,3}\s*cc/i, '').trim();
   return {
-    html: `<div class="card__media">${badge}<div class="tile" aria-hidden="true"><span class="tile__brand">${escapeHtml(v.marca)}</span>${cc ? `<span class="tile__cc">${cc}<small>cc</small></span>` : ''}<div><span class="tile__name">${escapeHtml(model)}</span><span class="tile__note">Pide fotos y video por WhatsApp</span></div></div></div>`,
+    html: `<div class="card__media">${badge}<div class="tile" aria-hidden="true"><span class="tile__brand">${escapeHtml(v.marca)}</span>${cc ? `<span class="tile__cc">${cc}<small>cc</small></span>` : ''}<div><span class="tile__name">${escapeHtml(model)}</span><span class="tile__note">${escapeHtml(v.nota || 'Pide fotos y video por WhatsApp')}</span></div></div></div>`,
     activeColor: null,
   };
 }
 
 function waTextFor(v, color) {
-  const price = v.precio ? ` (${money(v.precio)})` : '';
-  return `¡Hola Motoyuna! Me interesa la ${v.marca} ${v.nombre}${color ? ` en color ${color}` : ''}${price}. ¿Está disponible?`;
+  const price = v.inicial ? ` (inicial desde ${money(v.inicial)})` : '';
+  const art = isVehicle(v.tipo) ? 'el' : 'la';
+  return `¡Hola INCISA Motors! Me interesa ${art} ${v.marca} ${v.nombre}${color ? ` en color ${color}` : ''}${price}. ¿Está disponible?`;
 }
 
 function renderCatalog() {
   const grid = $('[data-catalog]');
   grid.innerHTML = CATALOG.map((v, i) => {
-    const off = v.condicion === 'agotado';
+    const off = false;
     const media = cardMedia(v);
     const swatches = v.colores.map((c) => {
       const hasPhoto = v.fotos && v.fotos[c];
@@ -161,20 +162,19 @@ function renderCatalog() {
         ? `<button type="button" class="swatch${active ? ' is-active' : ''}" style="background:${swatchBg(c)}" data-has-photo data-color="${escapeHtml(c)}" aria-label="Ver foto en ${escapeHtml(c)}" aria-pressed="${active}"></button>`
         : `<span class="swatch" style="background:${swatchBg(c)}" role="img" aria-label="${escapeHtml(c)}" title="${escapeHtml(c)}"></span>`;
     }).join('');
-    const colorLabel = media.activeColor || (v.colores.length === 1 ? v.colores[0] : v.colores.length ? `${v.colores.length} colores` : 'Sin existencia');
+    const colorLabel = media.activeColor || (v.colores.length === 1 ? v.colores[0] : v.colores.length ? `${v.colores.length} colores` : 'Colores por WhatsApp');
     let price;
-    if (v.precio) price = `<span class="card__amount">${money(v.precio)}</span><span class="card__fin"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Financiamiento disponible</span>`;
-    else if (v.inicial) price = `<span class="card__amount"><small class="card__brand">Inicial desde</small><br>${money(v.inicial)}</span><span class="card__fin"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Financiamiento disponible</span>`;
-    else price = `<span class="card__amount card__amount--ask">${off ? 'No disponible' : 'Precio por WhatsApp'}</span>`;
+    if (v.inicial) price = `<span class="card__amount"><small class="card__brand">Inicial desde</small><br>${money(v.inicial)}</span><span class="card__fin"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Financiamiento disponible</span>`;
+    else price = `<span class="card__amount card__amount--ask">Precio por WhatsApp</span><span class="card__fin"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Financiamiento</span>`;
     const preview = v.fotos ? photoUrl(Object.values(v.fotos)[0], 640) : productInfo(v.producto) ? productUrl(v.producto) : '';
     return `
-      <article class="card${off ? ' card--off' : ''}" data-i="${i}" data-tipo="${v.tipo}" data-cond="${v.condicion}" data-marca="${v.marca.toLowerCase()}" data-preview="${preview}" data-preview-kind="${v.fotos || productInfo(v.producto)?.cover ? 'photo' : 'product'}" data-flip-id="card-${i}" ${off ? '' : 'data-cursor="Ver"'}>
+      <article class="card${off ? ' card--off' : ''}" data-i="${i}" data-tipo="${v.tipo}" data-marca="${v.marca.toLowerCase()}" data-preview="${preview}" data-preview-kind="${v.fotos || productInfo(v.producto)?.cover ? 'photo' : 'product'}" data-flip-id="card-${i}" ${off ? '' : 'data-cursor="Ver"'}>
         ${media.html}
         <div class="card__body">
           <span class="card__idx">${String(i + 1).padStart(2, '0')}</span>
           <span class="card__brand">${escapeHtml(v.marca)}</span>
           <h3 class="card__name">${escapeHtml(v.nombre)}</h3>
-          <span class="card__type">${TIPO[v.tipo]} · ${COND[v.condicion]}</span>
+          <span class="card__type">${TIPO[v.tipo]} · ${escapeHtml(v.badge)}</span>
           <div class="swatches">${swatches}<span class="swatches__name" data-color-name>${escapeHtml(colorLabel)}</span></div>
           <div class="card__price">${price}</div>
           ${off ? '<span class="card__cta">Agotado</span>' : `<a class="card__cta" href="${waLink(waTextFor(v, media.activeColor))}" target="_blank" rel="noopener" data-card-wa><svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg>Consultar</a>`}
@@ -186,8 +186,7 @@ function renderCatalog() {
     .map((b) => `<button type="button" class="chip chip--brand" data-brand="${b.toLowerCase()}" aria-pressed="false">${escapeHtml(b)}</button>`)
     .join('');
 
-  const available = CATALOG.filter((v) => v.condicion !== 'agotado').length;
-  $('[data-catalog-count]').textContent = `${CATALOG.length} unidades · ${available} disponibles`;
+  $('[data-catalog-count]').textContent = `${CATALOG.length} vehículos · ${brands.length} marcas`;
   const brandsEl = $('[data-count-brands]');
   brandsEl.textContent = brands.length;
   brandsEl.dataset.count = brands.length;
@@ -206,7 +205,7 @@ function setupCatalog() {
     let shown = 0;
     cards.forEach((card) => {
       const t = state.tipo;
-      const okTipo = t === 'todos' || (t === 'importada' ? card.dataset.cond === 'importada' : card.dataset.tipo === t);
+      const okTipo = t === 'todos' || (t === 'vehiculo' ? isVehicle(card.dataset.tipo) : card.dataset.tipo === t);
       const okMarca = !state.marca || card.dataset.marca === state.marca;
       const visible = okTipo && okMarca;
       card.style.display = visible ? '' : 'none';
@@ -260,7 +259,7 @@ function setupCatalog() {
       const media = $('.card__media', card);
       const oldImg = $('img', media);
       const tmp = document.createElement('div');
-      tmp.innerHTML = photoTag(v.fotos[color], { sizes: '(min-width: 1200px) 24vw, (min-width: 760px) 33vw, 50vw', alt: `${v.marca} ${v.nombre} en ${color}, foto real de Motoyuna`, lazy: false });
+      tmp.innerHTML = photoTag(v.fotos[color], { sizes: '(min-width: 1200px) 24vw, (min-width: 760px) 33vw, 50vw', alt: `${v.marca} ${v.nombre} en ${color}, foto real de INCISA Motors`, lazy: false });
       const img = tmp.firstElementChild;
       img.style.opacity = '0';
       img.style.position = 'absolute';
@@ -319,17 +318,35 @@ function setupCatalog() {
 }
 
 /* ───────── Financing calculator ───────── */
+// Reference only: flat 1% monthly interest on the financed amount, split over the chosen term.
+const RATE = 0.01;
 function setupCalc() {
   const input = $('[data-calc-input]');
   const out = $('[data-calc-value]');
+  const terms = $$('[data-term]');
   const counter = { v: 0 };
-  input.addEventListener('input', () => {
+  let months = Number(terms.find((b) => b.classList.contains('is-active'))?.dataset.term || 18);
+  const update = () => {
     const digits = input.value.replace(/\D/g, '').slice(0, 9);
     const n = Number(digits);
     input.value = digits ? n.toLocaleString('en-US') : '';
     if (!digits) { out.textContent = 'RD$ —'; counter.v = 0; return; }
-    gsap.to(counter, { v: n * 0.4, duration: 0.6, ease: 'power3.out', overwrite: true, onUpdate: () => (out.textContent = `${money(counter.v)} / mes`) });
-  });
+    const cuota = n / months + n * RATE;
+    gsap.to(counter, { v: cuota, duration: 0.6, ease: 'power3.out', overwrite: true, onUpdate: () => (out.textContent = `${money(counter.v)} / mes`) });
+  };
+  input.addEventListener('input', update);
+  terms.forEach((b) => b.addEventListener('click', () => {
+    months = Number(b.dataset.term);
+    terms.forEach((x) => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', x === b); });
+    update();
+  }));
+}
+
+/* ───────── WhatsApp department lines ───────── */
+function renderLines() {
+  const list = $('[data-lines]');
+  if (!list) return;
+  list.innerHTML = LINES.map((l) => `<li><a href="${waLink('¡Hola INCISA Motors! Me gustaría saber más.', l.phone)}" target="_blank" rel="noopener"><span class="lines__area">${escapeHtml(l.area)}</span><span class="lines__phone"><svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg>${l.display}</span></a></li>`).join('');
 }
 
 /* ───────── Menu ───────── */
@@ -415,8 +432,8 @@ function heroAnimations(splits) {
 
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
     .fromTo(pin, { '--i': 0 }, { '--i': 1, duration: 1.5, ease: 'expo.inOut' }, 0)
-    .from('.hero__word--moto .logo-mask', { xPercent: -24, opacity: 0, duration: 1.4 }, 0.35)
-    .from('.hero__word--yuna .logo-mask', { xPercent: 24, opacity: 0, duration: 1.4 }, 0.35)
+    .from('.hero__word--a .hero__wm', { xPercent: -24, opacity: 0, duration: 1.4 }, 0.35)
+    .from('.hero__word--b .hero__wm', { xPercent: 24, opacity: 0, duration: 1.4 }, 0.35)
     .from('.hero__corner > *', { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, 0.8);
 
   const mm = gsap.matchMedia();
@@ -434,8 +451,8 @@ function heroAnimations(splits) {
       },
     });
     tl.to(pin, { '--p': 1, duration: 1, ease: 'power2.inOut' }, 0)
-      .to('.hero__word--moto', desktop ? { xPercent: -130, opacity: 0, duration: 0.75, ease: 'power2.in' } : { yPercent: -260, opacity: 0, duration: 0.75, ease: 'power2.in' }, 0)
-      .to('.hero__word--yuna', desktop ? { xPercent: 130, opacity: 0, duration: 0.75, ease: 'power2.in' } : { yPercent: 260, opacity: 0, duration: 0.75, ease: 'power2.in' }, 0)
+      .to('.hero__word--a', desktop ? { xPercent: -130, opacity: 0, duration: 0.75, ease: 'power2.in' } : { yPercent: -260, opacity: 0, duration: 0.75, ease: 'power2.in' }, 0)
+      .to('.hero__word--b', desktop ? { xPercent: 130, opacity: 0, duration: 0.75, ease: 'power2.in' } : { yPercent: 260, opacity: 0, duration: 0.75, ease: 'power2.in' }, 0)
       .to('.hero__corner', { opacity: 0, y: 20, duration: 0.25 }, 0)
       .to('.hero__shade', { opacity: 1, duration: 0.45, ease: 'none' }, 0.55)
       .set(content, { visibility: 'visible' }, 0.7)
@@ -605,9 +622,11 @@ wireWhatsApp();
 updateStatus();
 setInterval(updateStatus, 60_000);
 setupCalc();
+renderLines();
 setupMenu();
 setupPointer();
 lazyMap();
+initAnalytics();
 $$('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
 
 document.addEventListener('click', (e) => {

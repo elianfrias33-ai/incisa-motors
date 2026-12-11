@@ -1,6 +1,6 @@
 {
-  "hero-equipo": {
-    "w": 3273,
+  "hero-showroom": {
+    "w": 3471,
     "h": 4096,
     "widths": [
       640,
@@ -9,235 +9,123 @@
       2200
     ],
     "dominant": "rgb(8,8,8)"
+  },
+  "kymco-rs-blanca": {
+    "w": 3538,
+    "h": 4096,
+    "widths": [
+      640,
+      1080,
+      1600,
+      2200
+    ],
+    "dominant": "rgb(8,8,8)"
+  },
+  "kymco-rs-roja": {
+    "w": 1200,
+    "h": 1200,
+    "widths": [
+      640,
+      1080,
+      1200
+    ],
+    "dominant": "rgb(184,184,184)"
   },
   "kymco-rs-gris": {
-    "w": 3072,
-    "h": 4095,
+    "w": 1200,
+    "h": 1241,
     "widths": [
       640,
       1080,
-      1600,
-      2200
+      1200
+    ],
+    "dominant": "rgb(200,200,184)"
+  },
+  "ktm-690": {
+    "w": 1301,
+    "h": 1735,
+    "widths": [
+      640,
+      1080,
+      1301
     ],
     "dominant": "rgb(8,8,8)"
   },
-  "kymco-rs-rojo": {
-    "w": 3071,
-    "h": 4096,
+  "kayo-tt125": {
+    "w": 1200,
+    "h": 1600,
     "widths": [
       640,
       1080,
-      1600,
-      2200
+      1200
     ],
-    "dominant": "rgb(24,24,40)"
+    "dominant": "rgb(216,8,40)"
   },
-  "kymco-rs-azul": {
-    "w": 3276,
-    "h": 4095,
+  "cuatrimoto-familia": {
+    "w": 1200,
+    "h": 1200,
     "widths": [
       640,
       1080,
-      1600,
-      2200
-    ],
-    "dominant": "rgb(104,120,136)"
-  },
-  "honda-negra": {
-    "w": 3072,
-    "h": 4095,
-    "widths": [
-      640,
-      1080,
-      1600,
-      2200
+      1200
     ],
     "dominant": "rgb(8,8,8)"
   },
-  "honda-plata": {
-    "w": 2268,
-    "h": 3024,
+  "pasola-clasica": {
+    "w": 1200,
+    "h": 1316,
     "widths": [
       640,
       1080,
-      1600,
-      2200
+      1200
     ],
-    "dominant": "rgb(8,8,24)"
+    "dominant": "rgb(8,8,8)"
   },
-  "yamaha-gear-promo": {
-    "w": 2496,
-    "h": 3312,
+  "pasola-blanca": {
+    "w": 1200,
+    "h": 1200,
     "widths": [
       640,
       1080,
-      1600,
-      2200
+      1200
     ],
-    "dominant": "rgb(104,88,72)"
+    "dominant": "rgb(184,184,184)"
   },
-  "yamaha-gear-showroom": {
-    "w": 720,
-    "h": 1280,
+  "toyota-passo": {
+    "w": 1063,
+    "h": 1417,
     "widths": [
       640,
-      720
+      1063
     ],
     "dominant": "rgb(8,8,8)"
   },
-  "yamaha-blanca": {
-    "w": 1290,
-    "h": 2347,
+  "mazda-demio": {
+    "w": 1018,
+    "h": 1080,
     "widths": [
       640,
-      1080,
-      1290
+      1018
     ],
-    "dominant": "rgb(8,8,8)"
+    "dominant": "rgb(88,88,88)"
   },
-  "suzuki-lets": {
-    "w": 720,
-    "h": 880,
-    "widths": [
-      640,
-      720
-    ],
-    "dominant": "rgb(8,8,8)"
-  },
-  "hijet-cliente": {
-    "w": 3280,
-    "h": 4096,
+  "daihatsu-hijet": {
+    "w": 1284,
+    "h": 1374,
     "widths": [
       640,
       1080,
-      1600,
-      2200
+      1284
     ],
     "dominant": "rgb(8,8,8)"
   },
-  "hijet-importada": {
-    "w": 720,
-    "h": 535,
+  "vitrina": {
+    "w": 1080,
+    "h": 1080,
     "widths": [
       640,
-      720
+      1080
     ],
-    "dominant": "rgb(8,8,8)"
-  },
-  "__products": {
-    "bajaj-platina-125": {
-      "w": 1200,
-      "h": 838,
-      "cover": false,
-      "confidence": "high"
-    },
-    "bajaj-boxer-150": {
-      "w": 1200,
-      "h": 812,
-      "cover": false,
-      "confidence": "high"
-    },
-    "kymco-agility-125": {
-      "w": 698,
-      "h": 742,
-      "cover": false,
-      "confidence": "medium"
-    },
-    "sym-jet-200": {
-      "w": 789,
-      "h": 652,
-      "cover": false,
-      "confidence": "medium"
-    },
-    "honda-supercub-50": {
-      "w": 1200,
-      "h": 1260,
-      "cover": true,
-      "confidence": "high"
-    },
-    "honda-lead-100": {
-      "w": 1200,
-      "h": 1260,
-      "cover": true,
-      "confidence": "high"
-    },
-    "honda-dio-50": {
-      "w": 1200,
-      "h": 1260,
-      "cover": true,
-      "confidence": "medium"
-    },
-    "yamaha-cygnus-6g-monster": {
-      "w": 860,
-      "h": 594,
-      "cover": false,
-      "confidence": "high"
-    },
-    "yamaha-cygnus-6g-60th": {
-      "w": 863,
-      "h": 588,
-      "cover": false,
-      "confidence": "medium"
-    },
-    "yamaha-jog-50": {
-      "w": 827,
-      "h": 617,
-      "cover": false,
-      "confidence": "medium"
-    },
-    "yamaha-gear-50": {
-      "w": 850,
-      "h": 547,
-      "cover": false,
-      "confidence": "high"
-    },
-    "yamaha-cygnus-gryphus-white": {
-      "w": 878,
-      "h": 592,
-      "cover": false,
-      "confidence": "high"
-    },
-    "x1000-cg150": {
-      "w": 885,
-      "h": 589,
-      "cover": false,
-      "confidence": "high"
-    },
-    "x1000-cg200-full": {
-      "w": 917,
-      "h": 663,
-      "cover": false,
-      "confidence": "high"
-    },
-    "x1000-cg200": {
-      "w": 917,
-      "h": 663,
-      "cover": false,
-      "confidence": "medium"
-    },
-    "x1000-super-delivery": {
-      "w": 858,
-      "h": 589,
-      "cover": false,
-      "confidence": "high"
-    }
-  },
-  "__logos": {
-    "full": {
-      "w": 2000,
-      "h": 197
-    },
-    "moto": {
-      "w": 966,
-      "h": 197
-    },
-    "yuna": {
-      "w": 1032,
-      "h": 197
-    },
-    "m": {
-      "w": 510,
-      "h": 195
-    }
+    "dominant": "rgb(248,248,248)"
   }
 }
